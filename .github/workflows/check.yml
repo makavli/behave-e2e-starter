@@ -33,6 +33,12 @@ jobs:
           python-version: '3.12'
       - name: python ci/run.py
         run: python ci/run.py
+      # kept when the run fails too: that is when the reports (inventory.md, junit/*.xml) are needed most
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: reports-${{ matrix.os }}
+          path: reports/
 
   passed:
     if: always()

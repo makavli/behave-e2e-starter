@@ -216,7 +216,12 @@ class RunTest(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("ci_run", config.ROOT / "ci/run.py")
         run = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(run)
+        pipeline = {"E2E_TAGS": "not @wip and not @keep", "E2E_SECRETS": "False", "E2E_PUBLISH": "from-the-pipeline"}
+        with mock.patch.dict(os.environ, pipeline):  # the publish input, with the other inputs at their defaults
+            args = run.options([])  # the same word as --publish: the same guard, and the upload is not left out
+            self.assertEqual((args.publish, args.secrets, args.tags), ("from-the-pipeline", True, "@publish"))
         with mock.patch.dict(os.environ, {"E2E_TAGS": "", "E2E_SECRETS": ""}):
+            os.environ.pop("E2E_PUBLISH", None)  # a publish run runs these self-tests too; restored when the block ends
             args = run.options(["--publish", "my-short"])
             self.assertEqual((args.publish, args.secrets, args.tags), ("my-short", True, "@publish"))
             self.assertEqual(run.options(["--publish", "x", "--tags", "@publish and @smoke"]).tags, "@publish and @smoke")

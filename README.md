@@ -243,14 +243,15 @@ file names and events. Runs never read each other's data, even on a shared envir
 The pipelines call the same `ci/run.py` as a laptop does.
 
 **GitHub Actions** (`.github/workflows/check.yml`): every pull request and every push to `main`, offline, on
-Windows, Ubuntu and macOS. Hosted runners are free on a public repository.
+Windows, Ubuntu and macOS. Hosted runners are free on a public repository. Each system keeps its `reports/` as the
+`reports-<os>` artifact, from a failed run too.
 
 **Azure DevOps** (`azure-pipelines.yml`) runs **only when started by hand** (Pipelines > Run pipeline), and **only on
 a self-hosted agent** in pool `Default` (your own machine): no hosted minutes are ever used, so it costs nothing.
 
 | | |
 |---|---|
-| Inputs | `environment`, `tags`, `secrets` (read them from OpenBao, on by default), `publish` (a `content/` folder to publish, `none` by default) |
+| Inputs | `environment`, `tags`, `secrets` (read them from OpenBao, on by default), `publish` (a `content/` folder to publish, `none` by default; such a run runs only `@publish` unless `tags` names it, and fails when nothing was uploaded) |
 | Runs on | pool `Default` (self-hosted), 64-bit Python (`py -3-64` on Windows) |
 | Results | Tests tab (JUnit), Allure Report tab (the free "Allure Report" extension), `e2e-reports-<attempt>` artifact |
 | Secrets | OpenBao on the agent machine; nothing secret is stored in Azure DevOps |

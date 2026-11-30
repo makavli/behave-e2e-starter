@@ -10,7 +10,8 @@
   python ci/run.py --publish NAME            upload content/NAME to your channel and keep it (scheduled when its
                                              meta.toml has publish_at): --secrets --tags @publish in one word
 
-E2E_ENV, E2E_TAGS and E2E_SECRETS give the defaults for --env, --tags and --secrets (the pipeline sets them).
+E2E_ENV, E2E_TAGS, E2E_SECRETS and E2E_PUBLISH give the defaults for --env, --tags, --secrets and --publish (the
+pipeline sets them). A publish run always runs the publish scenario: tags that do not name @publish give way to it.
 Reports land in reports/: inventory.md and junit/*.xml.
 """
 import argparse
@@ -71,12 +72,13 @@ def options(argv=None):
                         default=os.environ.get("E2E_SECRETS", "").lower() in ("1", "true"),
                         help="read the config's [secrets] from OpenBao into the environment first")
     parser.add_argument("--inventory", action="store_true", help="only list and check the inventory")
-    parser.add_argument("--publish", metavar="NAME",
+    # the pipeline's publish input arrives as E2E_PUBLISH: it must meet the same "nothing was uploaded" guard
+    parser.add_argument("--publish", metavar="NAME", default=os.environ.get("E2E_PUBLISH") or None,
                         help="upload content/NAME to your channel and keep it: --secrets --tags @publish in one word")
     parser.add_argument("behave_args", nargs="*", help="extra behave arguments, after --")
     args = parser.parse_args(argv)
-    if args.publish:
-        args.secrets, args.tags = True, args.tags.strip() or "@publish"
+    if args.publish:  # only the upload: the pipeline's default tags would add every other scenario, keys and all
+        args.secrets, args.tags = True, args.tags if "@publish" in args.tags else "@publish"
     return args
 
 
